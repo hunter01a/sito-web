@@ -3731,9 +3731,9 @@ footer{background:#f8f8f8;color:#666;padding:60px 6vw 40px;text-align:center;bor
             </div>
             <div class="vip-feature">
               <div class="feature-icon">
-                <i class="fas fa-concierge-bell"></i>
+                <i class="fas fa-warehouse"></i>
               </div>
-              <span data-it="Servizio Concierge" data-en="Concierge Service" data-ru="Сервис консьержа">Servizio Concierge</span>
+              <span data-it="Stock VIP" data-en="VIP Stock" data-ru="VIP Сток">Stock VIP</span>
             </div>
             <div class="vip-feature">
               <div class="feature-icon">
@@ -3791,12 +3791,12 @@ footer{background:#f8f8f8;color:#666;padding:60px 6vw 40px;text-align:center;bor
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, 
-    #0a0a0a 0%, 
-    #1a1a1a 25%, 
-    #2a2a2a 50%, 
-    #1a1a1a 75%, 
-    #0a0a0a 100%);
+  background: linear-gradient(135deg,
+    #0f0c08 0%,
+    #1a1510 25%,
+    #2a2318 50%,
+    #1a1510 75%,
+    #0f0c08 100%);
   overflow: hidden;
   padding: 80px 20px;
 }
@@ -3808,10 +3808,10 @@ footer{background:#f8f8f8;color:#666;padding:60px 6vw 40px;text-align:center;bor
   left: 0;
   width: 100%;
   height: 100%;
-  background-image: 
-    radial-gradient(circle at 20% 30%, rgba(212,175,55,0.08) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(212,175,55,0.06) 0%, transparent 50%),
-    radial-gradient(circle at 50% 50%, rgba(212,175,55,0.04) 0%, transparent 70%);
+  background-image:
+    radial-gradient(circle at 20% 30%, rgba(212,175,55,0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 70%, rgba(255,215,0,0.12) 0%, transparent 50%),
+    radial-gradient(circle at 50% 50%, rgba(212,175,55,0.08) 0%, transparent 70%);
   animation: patternMove 20s ease-in-out infinite;
   z-index: 1;
 }
@@ -3975,12 +3975,13 @@ footer{background:#f8f8f8;color:#666;padding:60px 6vw 40px;text-align:center;bor
 
 .vip-subtitle {
   font-size: clamp(1.1rem, 2.5vw, 1.4rem);
-  color: #cccccc;
+  color: #e8e8e8;
   line-height: 1.6;
   max-width: 600px;
   margin: 0 auto;
   font-weight: 300;
   letter-spacing: 0.5px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.3);
 }
 
 /* Card VIP con glassmorphism */
@@ -3990,18 +3991,19 @@ footer{background:#f8f8f8;color:#666;padding:60px 6vw 40px;text-align:center;bor
 }
 
 .vip-card-inner {
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 175, 55, 0.2);
+  border: 2px solid rgba(212, 175, 55, 0.35);
   border-radius: 25px;
   padding: 50px 40px;
   position: relative;
   overflow: hidden;
   transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-  box-shadow: 
-    0 20px 40px rgba(0, 0, 0, 0.4),
-    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 20px 40px rgba(0, 0, 0, 0.5),
+    0 0 20px rgba(212, 175, 55, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.15);
 }
 
 .vip-card-inner::before {
@@ -4069,10 +4071,11 @@ footer{background:#f8f8f8;color:#666;padding:60px 6vw 40px;text-align:center;bor
 
 .vip-feature span {
   font-size: 0.9rem;
-  color: #cccccc;
+  color: #e0e0e0;
   font-weight: 500;
   text-align: center;
   letter-spacing: 0.5px;
+  text-shadow: 0 2px 6px rgba(0,0,0,0.4);
 }
 
 .vip-feature:hover {
@@ -4708,7 +4711,7 @@ class LoadingManager {
       } else if (Math.floor(progress) === 88 && !this.checkpoint88) {
         this.checkpoint88 = true;
         this.subtleCheckpoint(88);
-      }d4af3
+      }
       
       if (progress < 100) {
         requestAnimationFrame(linearProgress);
@@ -5585,22 +5588,50 @@ function initializeSlider() {
     });
   });
   
-  // Gestione mouse (desktop)
+  // Gestione mouse (desktop) - CORREZIONE BUG CLICK
   let mouseDownTime = 0;
+  let mouseDownX = 0;
+  let mouseMoved = false;
+
   if (cardListEl) {
-    cardListEl.addEventListener("mousedown", e => { 
+    cardListEl.addEventListener("mousedown", e => {
+      if (isAnimating) return;
+      mouseDownX = e.pageX;
       startX = e.pageX;
       mouseDownTime = Date.now();
+      mouseMoved = false;
     });
+
+    cardListEl.addEventListener("mousemove", e => {
+      if (!mouseDownX) return;
+      const diff = Math.abs(e.pageX - mouseDownX);
+      if (diff > 10) {
+        mouseMoved = true;
+      }
+    });
+
     cardListEl.addEventListener("mouseup", e => {
-      if (isAnimating || Date.now() - mouseDownTime < 100) return;
-      const diff = e.pageX - startX;
-      if (Math.abs(diff) > 20) {
+      if (isAnimating) return;
+      const timeDiff = Date.now() - mouseDownTime;
+      const moveDiff = Math.abs(e.pageX - startX);
+
+      // Solo se è un vero drag (movimento > 50px e non un click rapido)
+      if (mouseMoved && moveDiff > 50 && timeDiff > 150) {
+        const diff = e.pageX - startX;
         currentIndex = diff > 0
           ? (currentIndex - 1 + cards.length) % cards.length
           : (currentIndex + 1) % cards.length;
         updateSlider();
       }
+
+      // Reset
+      mouseDownX = 0;
+      mouseMoved = false;
+    });
+
+    cardListEl.addEventListener("mouseleave", () => {
+      mouseDownX = 0;
+      mouseMoved = false;
     });
   }
   
@@ -5836,47 +5867,63 @@ function initializeCitiesSlider() {
     setTimeout(resetAnimation, animSpd);
   }
   
-  // Mouse/Touch events
+  // Mouse/Touch events - CORREZIONE BUG CLICK
   let touchStartX = 0;
-  
+  let startTime = 0;
+
   function handleStart(e) {
     if (animation) return;
     startX = e.pageX || e.touches[0].pageX;
     touchStartX = startX;
+    startTime = Date.now();
     diff = 0;
     isDragging = false;
     $slider.classList.remove('animation');
   }
-  
+
   function handleMove(e) {
     if (animation || !startX) return;
     const x = e.pageX || e.touches[0].pageX;
     diff = startX - x;
-    
-    if (Math.abs(diff) > 10) {
+
+    // Aumenta la soglia per distinguere click da drag
+    if (Math.abs(diff) > 20) {
       isDragging = true;
       e.preventDefault();
     }
-    
+
     if ((curSlide === 1 && diff < 0) || (curSlide === numOfSlides && diff > 0)) return;
-    
-    $slider.style.transform = `translate3d(-${((curSlide - 1) * 100 + (diff / 30))}%, 0, 0)`;
-    
-    const letters = $slider.querySelectorAll('.city-slide__letter, .city-slide__text');
-    letters.forEach(el => {
-      el.style.transform = `translate3d(${diff / 15}px, 0, 0)`;
-    });
+
+    // Solo se è un vero drag, applica la trasformazione
+    if (isDragging) {
+      $slider.style.transform = `translate3d(-${((curSlide - 1) * 100 + (diff / 30))}%, 0, 0)`;
+
+      const letters = $slider.querySelectorAll('.city-slide__letter, .city-slide__text');
+      letters.forEach(el => {
+        el.style.transform = `translate3d(${diff / 15}px, 0, 0)`;
+      });
+    }
   }
-  
+
   function handleEnd(e) {
     if (animation) return;
+    const timeDiff = Date.now() - startTime;
+
+    // Se è un click rapido (< 200ms) e movimento minimo, non fare nulla
+    if (timeDiff < 200 && Math.abs(diff) < 30) {
+      toDefault();
+      startX = 0;
+      isDragging = false;
+      return;
+    }
+
     startX = 0;
-    
+
     if (!isDragging) {
       toDefault();
       return;
     }
-    
+
     if (diff >= distOfLetGo) {
       navigateRight();
     } else if (diff <= -distOfLetGo) {
@@ -5884,6 +5931,8 @@ function initializeCitiesSlider() {
     } else {
       toDefault();
     }
+
+    isDragging = false;
   }
   
   // Event listeners
